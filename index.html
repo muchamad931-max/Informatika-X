@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi Informatika Kelas X</title>
+    <style>
+        :root {
+            --primary: #3498db;
+            --secondary: #2ecc71;
+            --accent: #e74c3c;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f9f9f9;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--dark));
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+        
+        h1 {
+            margin-bottom: 1rem;
+        }
+        
+        .simulation-menu {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            padding: 20px;
+        }
+        
+        .simulation-item {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+        
+        .simulation-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+        
+        .simulation-item h3 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .simulation-item p {
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+        
+        .simulation-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+        
+        .btn {
+            display: inline-block;
+            background-color: var(--primary);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: background-color 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn:hover {
+            background-color: var(--dark);
+        }
+        
+        .simulation-content {
+            display: none;
+            padding: 20px;
+            border-top: 1px solid #eee;
+        }
+        
+        .active-content {
+            display: block;
+        }
+        
+        .simulation-controls {
+            margin-bottom: 15px;
+        }
+        
+        .simulation-display {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            min-height: 150px;
+        }
+        
+        .back-btn {
+            background-color: #95a5a6;
+            margin-bottom: 15px;
+        }
+        
+        .back-btn:hover {
+            background-color: #7f8c8d;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: var(--dark);
+            color: white;
+        }
+        
+        /* Binary Simulation Styles */
+        .binary-input {
+            padding: 8px;
+            width: 100%;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        /* Logic Gate Simulation */
+        .logic-gates {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+        }
+        
+        .gate {
+            width: 80px;
+            height: 80px;
+            background: #ddd;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .gate.active {
+            background: var(--secondary);
+        }
+        
+        /* Code Simulation */
+        .code-editor {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            text-align: left;
+            margin-bottom: 15px;
+            height: 200px;
+            overflow: auto;
+        }
+        
+        .code-line {
+            margin-bottom: 5px;
+        }
+        
+        .code-keyword {
+            color: #f92672;
+        }
+        
+        .code-function {
+            color: #a6e22e;
+        }
+        
+        .code-value {
+            color: #ae81ff;
+        }
+        
+        /* Network Simulation */
+        .network-diagram {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .network-node {
+            width: 60px;
+            height: 60px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .network-connection {
+            height: 2px;
+            background: #ccc;
+            flex-grow: 1;
+            max-width: 100px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Simulasi Interaktif Informatika</h1>
+            <p>Eksplorasi konsep-konsep informatika melalui simulasi interaktif</p>
+        </header>
+        
+        <div class="simulation-menu">
+            <div class="simulation-item" onclick="showSimulation('binary')">
+                <div class="simulation-icon">🔢</div>
+                <h3>Konversi Bilangan</h3>
+                <p>Konversi antara bilangan biner dan desimal</p>
+                <button class="btn">Buka Simulasi</button>
+            </div>
+            
+            <div class="simulation-item" onclick="showSimulation('logic')">
+                <div class="simulation-icon">⚡</div>
+                <h3>Gerbang Logika</h3>
+                <p>Simulasi gerbang logika AND, OR, dan NOT</p>
+                <button class="btn">Buka Simulasi</button>
+            </div>
+            
+            <div class="simulation-item" onclick="showSimulation('code')">
+                <div class="simulation-icon">💻</div>
+                <h3>Dasar Pemrograman</h3>
+                <p>Eksperimen dengan kode Python sederhana</p>
+                <button class="btn">Buka Simulasi</button>
+            </div>
+            
+            <div class="simulation-item" onclick="showSimulation('network')">
+                <div class="simulation-icon">🌐</div>
+                <h3>Jaringan Komputer</h3>
+                <p>Simulasi komunikasi dalam jaringan</p>
+                <button class="btn">Buka Simulasi</button>
+            </div>
+        </div>
+        
+        <!-- Binary Conversion Simulation -->
+        <div id="binary" class="simulation-content">
+            <button class="btn back-btn" onclick="showMenu()">Kembali ke Menu</button>
+            <h2>Konversi Bilangan Biner ke Desimal</h2>
+            
+            <div class="simulation-controls">
+                <input type="text" class="binary-input" id="binaryInput" placeholder="Masukkan bilangan biner (contoh: 1010)">
+                <button class="btn" onclick="convertBinary()">Konversi ke Desimal</button>
+            </div>
+            
+            <div class="simulation-display">
+                <p id="binaryResult">Hasil konversi akan ditampilkan di sini</p>
+            </div>
+            
+            <div>
+                <h3>Penjelasan</h3>
+                <p>Bilangan biner adalah sistem bilangan basis 2 yang hanya menggunakan angka 0 dan 1. Setiap digit mewakili pangkat 2.</p>
+                <p>Contoh: 1010₂ = (1×2³) + (0×2²) + (1×2¹) + (0×2⁰) = 8 + 0 + 2 + 0 = 10₁₀</p>
+            </div>
+        </div>
+        
+        <!-- Logic Gates Simulation -->
+        <div id="logic" class="simulation-content">
+            <button class="btn back-btn" onclick="showMenu()">Kembali ke Menu</button>
+            <h2>Simulasi Gerbang Logika</h2>
+            
+            <div class="simulation-controls">
+                <p>Pilih gerbang logika:</p>
+                <select id="gateSelector" onchange="changeLogicGate()">
+                    <option value="and">AND</option>
+                    <option value="or">OR</option>
+                    <option value="not">NOT</option>
+                </select>
+            </div>
+            
+            <div class="simulation-display">
+                <div class="logic-gates">
+                    <div class="gate" id="inputA" onclick="toggleInput('inputA')">A: 0</div>
+                    <div class="gate" id="inputB" onclick="toggleInput('inputB')">B: 0</div>
+                    <div class="gate" id="output">Output: 0</div>
+                </div>
+            </div>
+            
+            <div>
+                <h3>Penjelasan</h3>
+                <p>Gerbang logika adalah blok dasar untuk membangun sirkuit digital.</p>
+                <ul>
+                    <li><strong>AND</strong>: Output 1 hanya jika semua input 1</li>
+                    <li><strong>OR</strong>: Output 1 jika setidaknya satu input 1</li>
+                    <li><strong>NOT</strong>: Membalik input (jika input 1, output 0 dan sebaliknya)</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Code Simulation -->
+        <div id="code" class="simulation-content">
+            <button class="btn back-btn" onclick="showMenu()">Kembali ke Menu</button>
+            <h2>Dasar Pemrograman Python</h2>
+            
+            <div class="simulation-controls">
+                <p>Pilih contoh kode:</p>
+                <select id="codeSelector" onchange="changeCodeExample()">
+                    <option value="hello">Hello World</option>
+                    <option value="loop">Perulangan</option>
+                    <option value="condition">Percabangan</option>
+                </select>
+                <button class="btn" onclick="runCode()">Jalankan Kode</button>
+            </div>
+            
+            <div class="code-editor" id="codeEditor">
+                <div class="code-line"><span class="code-keyword">print</span>(<span class="code-value">"Hello, World!"</span>)</div>
+            </div>
+            
+            <div class="simulation-display">
+                <p>Output:</p>
+                <div id="codeOutput">Klik "Jalankan Kode" untuk melihat output</div>
+            </div>
+        </div>
+        
+        <!-- Network Simulation -->
+        <div id="network" class="simulation-content">
+            <button class="btn back-btn" onclick="showMenu()">Kembali ke Menu</button>
+            <h2>Simulasi Jaringan Komputer</h2>
+            
+            <div class="simulation-controls">
+                <button class="btn" onclick="sendPacket()">Kirim Paket Data</button>
+                <button class="btn" onclick="resetNetwork()">Reset Jaringan</button>
+            </div>
+            
+            <div class="simulation-display">
+                <div class="network-diagram">
+                    <div class="network-node">A</div>
+                    <div class="network-connection" id="conn1"></div>
+                    <div class="network-node">Router</div>
+                    <div class="network-connection" id="conn2"></div>
+                    <div class="network-node">B</div>
+                </div>
+                <p id="networkStatus">Jaringan siap. Klik "Kirim Paket Data" untuk memulai.</p>
+            </div>
+            
+            <div>
+                <h3>Penjelasan</h3>
+                <p>Jaringan komputer memungkinkan pertukaran data antara perangkat. Data dikirim dalam bentuk paket yang berisi informasi pengirim, penerima, dan data itu sendiri.</p>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Simulasi Interaktif - Informatika Kelas X Kurikulum Merdeka</p>
+            <p>© 2023 - Designed for Educational Purposes</p>
+        </footer>
+    </div>
+
+    <script>
+        // Fungsi untuk menampilkan simulasi tertentu dan menyembunyikan menu
+        function showSimulation(simId) {
+            // Sembunyikan semua konten simulasi
+            document.querySelectorAll('.simulation-content').forEach(content => {
+                content.classList.remove('active-content');
+            });
+            
+            // Sembunyikan menu
+            document.querySelector('.simulation-menu').style.display = 'none';
+            
+            // Tampilkan simulasi yang dipilih
+            document.getElementById(simId).classList.add('active-content');
+        }
+        
+        // Fungsi untuk kembali ke menu utama
+        function showMenu() {
+            // Sembunyikan semua konten simulasi
+            document.querySelectorAll('.simulation-content').forEach(content => {
+                content.classList.remove('active-content');
+            });
+            
+            // Tampilkan kembali menu
+            document.querySelector('.simulation-menu').style.display = 'grid';
+        }
+        
+        // Fungsi untuk konversi biner ke desimal
+        function convertBinary() {
+            const binaryInput = document.getElementById('binaryInput').value;
+            
+            // Validasi input
+            if (!binaryInput.match(/^[01]+$/)) {
+                document.getElementById('binaryResult').innerHTML = 
+                    '<span style="color: red;">Error: Masukkan hanya angka 0 dan 1</span>';
+                return;
+            }
+            
+            // Konversi biner ke desimal
+            const decimal = parseInt(binaryInput, 2);
+            
+            // Tampilkan hasil
+            document.getElementById('binaryResult').innerHTML = 
+                `Biner: ${binaryInput}<br>Desimal: ${decimal}`;
+        }
+        
+        // Fungsi untuk simulasi gerbang logika
+        let currentGate = 'and';
+        
+        function changeLogicGate() {
+            currentGate = document.getElementById('gateSelector').value;
+            calculateLogicOutput();
+        }
+        
+        function toggleInput(inputId) {
+            const inputElement = document.getElementById(inputId);
+            const currentValue = inputElement.textContent.split(': ')[1];
+            const newValue = currentValue === '0' ? '1' : '0';
+            
+            inputElement.textContent = inputId === 'inputA' ? `A: ${newValue}` : `B: ${newValue}`;
+            inputElement.style.background = newValue === '1' ? '#2ecc71' : '#ddd';
+            
+            calculateLogicOutput();
+        }
+        
+        function calculateLogicOutput() {
+            const inputA = document.getElementById('inputA').textContent.split(': ')[1];
+            const inputB = document.getElementById('inputB').textContent.split(': ')[1];
+            let output;
+            
+            if (currentGate === 'and') {
+                output = (inputA === '1' && inputB === '1') ? '1' : '0';
+            } else if (currentGate === 'or') {
+                output = (inputA === '1' || inputB === '1') ? '1' : '0';
+            } else if (currentGate === 'not') {
+                output = inputA === '1' ? '0' : '1';
+            }
+            
+            const outputElement = document.getElementById('output');
+            outputElement.textContent = `Output: ${output}`;
+            outputElement.style.background = output === '1' ? '#2ecc71' : '#ddd';
+        }
+        
+        // Fungsi untuk simulasi kode
+        function changeCodeExample() {
+            const exampleType = document.getElementById('codeSelector').value;
+            const codeEditor = document.getElementById('codeEditor');
+            
+            if (exampleType === 'hello') {
+                codeEditor.innerHTML = '<div class="code-line"><span class="code-keyword">print</span>(<span class="code-value">"Hello, World!"</span>)</div>';
+            } else if (exampleType === 'loop') {
+                codeEditor.innerHTML = `
+                    <div class="code-line"><span class="code-keyword">for</span> i <span class="code-keyword">in</span> <span class="code-function">range</span>(<span class="code-value">5</span>):</div>
+                    <div class="code-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-keyword">print</span>(<span class="code-value">"Iterasi ke-"</span>, i)</div>
+                `;
+            } else if (exampleType === 'condition') {
+                codeEditor.innerHTML = `
+                    <div class="code-line">x = <span class="code-value">10</span></div>
+                    <div class="code-line"><span class="code-keyword">if</span> x > <span class="code-value">5</span>:</div>
+                    <div class="code-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-keyword">print</span>(<span class="code-value">"x lebih besar dari 5"</span>)</div>
+                    <div class="code-line"><span class="code-keyword">else</span>:</div>
+                    <div class="code-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-keyword">print</span>(<span class="code-value">"x tidak lebih besar dari 5"</span>)</div>
+                `;
+            }
+        }
+        
+        function runCode() {
+            const exampleType = document.getElementById('codeSelector').value;
+            const outputElement = document.getElementById('codeOutput');
+            
+            if (exampleType === 'hello') {
+                outputElement.innerHTML = "Hello, World!";
+            } else if (exampleType === 'loop') {
+                outputElement.innerHTML = "";
+                for (let i = 0; i < 5; i++) {
+                    outputElement.innerHTML += `Iterasi ke-${i}<br>`;
+                }
+            } else if (exampleType === 'condition') {
+                outputElement.innerHTML = "x lebih besar dari 5";
+            }
+        }
+        
+        // Fungsi untuk simulasi jaringan
+        function sendPacket() {
+            document.getElementById('networkStatus').textContent = "Mengirim paket data...";
+            document.getElementById('conn1').style.background = "#3498db";
+            
+            setTimeout(() => {
+                document.getElementById('conn1').style.background = "#ccc";
+                document.getElementById('conn2').style.background = "#3498db";
+                
+                setTimeout(() => {
+                    document.getElementById('conn2').style.background = "#ccc";
+                    document.getElementById('networkStatus').textContent = "Paket data berhasil dikirim dari A ke B!";
+                }, 1000);
+            }, 1000);
+        }
+        
+        function resetNetwork() {
+            document.getElementById('conn1').style.background = "#ccc";
+            document.getElementById('conn2').style.background = "#ccc";
+            document.getElementById('networkStatus').textContent = "Jaringan direset. Klik 'Kirim Paket Data' untuk memulai.";
+        }
+    </script>
+</body>
+</html>
